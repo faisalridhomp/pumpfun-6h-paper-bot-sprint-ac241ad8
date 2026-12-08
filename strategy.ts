@@ -5,7 +5,9 @@
 // only if its sweep is net-positive on the whole window AND on both halves;
 // a losing leg never rides along to look diversified.
 //
-//   Leg A — SCALP (on): buy a launch in its first 3 slots when at least 6
+//   Leg A — SCALP (on): buy a launch in its first slots (age 0–3 after
+//     creation: the creation slot plus the next three — the sweep was
+//     calibrated on this inclusive window) when at least 6
 //     distinct non-dev wallets bought and net flow over the last 10 slots is
 //     >= 12 SOL. Exit fast: +10% take-profit, -20% stop, 10-slot max hold
 //     (counted from the fill slot, as the harness sees it), or the creator
@@ -176,8 +178,6 @@ export const DEFAULT_PARAMS: Params = {
   breadthMaxConcurrent: 2,
 };
 
-const FEE_BPS = 125n;
-
 interface Tick {
   slot: number;
   isBuy: boolean;
@@ -227,11 +227,16 @@ interface Held {
   ladderTaken: boolean;
 }
 
-/** What selling `tokens` against (vq, vt) would pay after curve fees (95 + 30 bps). */
+/** What selling `tokens` against (vq, vt) would pay after curve fees.
+ * The harness charges protocol (95 bps) and creator (30 bps) fees as
+ * separate ceilings; a single combined 125 bps ceiling can differ by
+ * 1 lamport, which matters at an exact TP/SL boundary. */
 function sellValue(tokens: bigint, vq: bigint, vt: bigint): bigint {
   if (tokens <= 0n || vt <= 0n) return 0n;
   const q = (tokens * vq) / (vt + tokens);
-  return q - (q * FEE_BPS + BPS - 1n) / BPS;
+  const protocolFee = (q * 95n + BPS - 1n) / BPS;
+  const creatorFee = (q * 30n + BPS - 1n) / BPS;
+  return q - protocolFee - creatorFee;
 }
 
 export function createStrategy(params: Params = DEFAULT_PARAMS) {

@@ -17,10 +17,11 @@ competitions, so every sweep number below transfers exactly.
 
 ### Leg A — SHARP SCALP (on): buy the crowd's first rush, exit in 10 slots
 
-Entry, only in a coin's first 3 slots after creation:
+Entry, only in a coin's first slots after creation (age 0–3: the creation
+slot plus the next three — the sweep was calibrated on this inclusive window):
 
 - real SOL reserve in [0.3, 30] SOL
-- creator bought 0–2.5 SOL (skin in the game, not a whale)
+- creator bought 0–2.5 SOL in the launch slot (skin in the game, not a whale)
 - at least 6 distinct non-dev wallets bought, at most 100
 - net flow over the last 10 slots >= 12 SOL (real buying, not one wallet)
 - no dev sell yet, sells <= buys
